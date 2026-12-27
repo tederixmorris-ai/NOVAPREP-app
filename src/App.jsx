@@ -1,5 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
+import { ThemeProvider } from './context/ThemeContext'
+import ThemeToggle from './components/common/ThemeToggle'
 import ProtectedRoute from './components/auth/ProtectedRoute'
 import LandingPage from './pages/public/LandingPage'
 import PlaceholderPage from './pages/PlaceholderPage'
@@ -20,8 +22,10 @@ import LeaderboardPage from './pages/student/LeaderboardPage'
 import ProfilePage from './pages/student/ProfilePage'
 
 export default function App() {
-  return <AuthProvider>
-    <Routes>
+  return <ThemeProvider>
+    <AuthProvider>
+      <ThemeToggle />
+      <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
@@ -39,6 +43,7 @@ export default function App() {
       <Route path="/admin/exams" element={<AdminRoute><AdminExamsPage /></AdminRoute>} />
       <Route path="/admin/students" element={<AdminRoute><AdminStudentsPage /></AdminRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
-  </AuthProvider>
+      </Routes>
+    </AuthProvider>
+  </ThemeProvider>
 }
