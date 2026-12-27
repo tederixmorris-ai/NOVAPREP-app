@@ -18,7 +18,8 @@ NOVAPREP is a modern CBT and examination preparation platform for university stu
 - Deployment configuration for Vercel and project validation tooling
 - Dependency-free core tests for scoring, timer formatting and CSV validation
 - GitHub Actions quality workflow for validation, testing, linting and builds
-- Login, registration and password reset screens with explicit configuration states
+- GitHub repository connected to Vercel for automatic production deployments
+- Username-only login and registration with Supabase Auth
 - Responsive student dashboard with course progress, stats and recent results
 - Accessible buttons, logo, section headings, header and footer components
 - No backend credentials or fabricated database connections are included
