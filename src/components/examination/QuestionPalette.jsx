@@ -1,0 +1,5 @@
+import { Check, Flag } from 'lucide-react'
+
+export default function QuestionPalette({ questions, answers, flagged, current, onSelect }) {
+  return <div className="grid grid-cols-5 gap-2 sm:grid-cols-8">{questions.map((question, index) => { const answered = answers[question.id] !== undefined; const isCurrent = current === index; return <button key={question.id} onClick={() => onSelect(index)} aria-label={`Go to question ${index + 1}`} className={`relative grid h-10 place-items-center rounded-lg border text-xs font-bold transition ${isCurrent ? 'border-royal bg-royal text-white shadow-md shadow-blue-200' : answered ? 'border-blue-200 bg-blue-50 text-royal' : 'border-slate-200 bg-white text-slate-500 hover:border-blue-200'} `}>{index + 1}{answered && !isCurrent && <Check size={11} className="absolute right-1 top-1" />}{flagged[question.id] && <Flag size={11} className={`absolute bottom-1 right-1 ${isCurrent ? 'text-cyan-200' : 'text-orange-500'}`} fill="currentColor" />}</button> })}</div>
+}

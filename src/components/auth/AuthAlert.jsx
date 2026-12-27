@@ -1,0 +1,2 @@
+import { AlertCircle } from 'lucide-react'
+export default function AuthAlert({ children, tone = 'error' }) { const styles = tone === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-rose-200 bg-rose-50 text-rose-700'; return <div role="alert" className={`flex gap-2 rounded-xl border px-3 py-3 text-sm leading-5 ${styles}`}><AlertCircle size={17} className="mt-0.5 shrink-0" /><span>{children}</span></div> }
