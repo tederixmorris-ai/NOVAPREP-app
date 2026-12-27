@@ -1,5 +1,6 @@
 import { BarChart3, BookOpenCheck, CheckCircle2, Clock3, ShieldCheck, Sparkles, Target } from 'lucide-react'
 import Button from '../../components/common/Button'
+import ClassGallery from '../../components/common/ClassGallery'
 import SectionHeading from '../../components/common/SectionHeading'
 import PublicFooter from '../../components/layout/PublicFooter'
 import PublicHeader from '../../components/layout/PublicHeader'
@@ -44,6 +45,8 @@ export default function LandingPage() {
     </section>
 
     <section id="features" className="mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-28"><SectionHeading eyebrow="A better way to prepare" title="Everything you need to make your practice count." description="NOVAPREP is designed to feel calm when the pressure is high, with the essentials organized around the way students actually prepare." centered /><div className="mt-14 grid gap-5 md:grid-cols-3">{features.map(({ icon: Icon, title, text }) => <article key={title} className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:shadow-soft"><div className="grid h-12 w-12 place-items-center rounded-2xl bg-blue-50 text-royal"><Icon size={22} /></div><h3 className="mt-6 font-display text-xl font-bold text-ink">{title}</h3><p className="mt-3 text-sm leading-6 text-slate-600">{text}</p></article>)}</div></section>
+
+    <ClassGallery />
 
     <section id="how-it-works" className="border-y border-slate-200 bg-white"><div className="mx-auto grid max-w-7xl gap-14 px-5 py-20 lg:grid-cols-[.8fr_1.2fr] lg:px-8 lg:py-28"><SectionHeading eyebrow="How it works" title="A focused loop for steady improvement." description="No clutter, no guesswork. Pick a course, take a set and use the feedback to decide what comes next." /><div className="grid gap-4">{steps.map(([number, title, text]) => <div key={number} className="flex gap-5 rounded-2xl border border-slate-100 bg-mist p-5 sm:p-6"><span className="font-display text-sm font-bold text-royal">{number}</span><div><h3 className="font-display text-lg font-bold text-ink">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{text}</p></div></div>)}</div></div></section>
 
