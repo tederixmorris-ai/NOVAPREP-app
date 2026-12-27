@@ -6,3 +6,16 @@
 html { scroll-behavior: smooth; }
 body { margin: 0; min-width: 320px; }
 ::selection { background: #cce9ff; color: #0b1f3a; }
+
+@keyframes hero-badge-glow {
+  0%, 100% { box-shadow: 0 0 0 rgba(103, 232, 249, 0); }
+  50% { box-shadow: 0 0 22px rgba(103, 232, 249, 0.28); }
+}
+
+.hero-badge {
+  animation: hero-badge-glow 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-badge { animation: none; }
+}
