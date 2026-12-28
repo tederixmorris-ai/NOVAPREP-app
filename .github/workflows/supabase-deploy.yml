@@ -25,4 +25,4 @@ jobs:
           version: latest
 
       - name: Push migrations to production
-        run: supabase db push --remote=${{ vars.SUPABASE_PROJECT_ID }} --yes
+        run: supabase db push --remote=akwzfeodnqmvfqetghhp --yes

@@ -13,7 +13,6 @@ Apply all migrations through the Supabase SQL editor or Supabase CLI. After appl
 
 The `Deploy Supabase migrations` GitHub Actions workflow automatically applies new files in `supabase/migrations` when they are pushed to `main`. Configure these GitHub repository values once:
 
-- Variable: `SUPABASE_PROJECT_ID` — the project reference from the Supabase URL.
 - Secret: `SUPABASE_ACCESS_TOKEN` — a Supabase personal access token.
 - Secret: `SUPABASE_DB_PASSWORD` — the production database password.
 
