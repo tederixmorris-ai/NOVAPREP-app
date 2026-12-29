@@ -71,6 +71,11 @@ export default function ExamPage() {
   const [calculatorOpen, setCalculatorOpen] = useState(false)
   const [confirmation, setConfirmation] = useState(null)
 
+  useEffect(() => {
+    document.body.classList.toggle('exam-immersive', !submitted)
+    return () => document.body.classList.remove('exam-immersive')
+  }, [submitted])
+
   useEffect(() => { let mounted = true; fetchExamination(testId).then((result) => { if (mounted && result.data) { const preparedExam = prepareExam(filterSelectedCourses(result.data, selectedCourses), testId); setExam(preparedExam); setLive(true); const minutes = selectedSessionMinutes || preparedExam.durationMinutes; setSecondsLeft(minutes ? minutes * 60 : null) } }); return () => { mounted = false } }, [testId, selectedSessionMinutes, selectedCourses])
   useEffect(() => { if (!live || !exam?.id || !user?.id || attemptStarted.current) return; attemptStarted.current = true; createAttempt(exam.id, user.id).then(({ data }) => { if (data) setAttemptId(data.id) }) }, [exam, live, user])
   useEffect(() => { if (!submitted || !exam) return; if (!live) { saveExamResult(testId, exam, answers); return }; if (!attemptId) return; const payload = Object.fromEntries(Object.entries(answers).map(([questionId, optionIndex]) => [questionId, exam.questions.find((question) => question.id === questionId)?.optionIds?.[optionIndex] || ''])); const sessionSeconds = (selectedSessionMinutes || exam.durationMinutes) * 60; submitAttempt(attemptId, payload, sessionSeconds ? sessionSeconds - (secondsLeft || 0) : null).then(({ data }) => { if (data) setServerResult(data) }) }, [submitted, exam, answers, live, attemptId, secondsLeft, testId, selectedSessionMinutes])
