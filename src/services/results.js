@@ -9,6 +9,6 @@ function mapAttempt(row) {
 export async function fetchStudentResults(studentId) {
   if (!supabase || !studentId) return { data: getDemoResults(), error: null, source: 'demo' }
   const { data, error } = await supabase.from('examination_attempts').select('id, started_at, submitted_at, time_spent_seconds, percentage, correct_count, incorrect_count, unanswered_count, examinations(title, mode, courses(code))').eq('student_id', studentId).eq('status', 'submitted').order('submitted_at', { ascending: false })
-  if (error || !data?.length) return { data: getDemoResults(), error, source: 'demo' }
-  return { data: data.map(mapAttempt), error: null, source: 'supabase' }
+  if (error) return { data: [], error, source: 'supabase' }
+  return { data: (data || []).map(mapAttempt), error: null, source: 'supabase' }
 }
