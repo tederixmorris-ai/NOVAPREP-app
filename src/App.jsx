@@ -19,6 +19,7 @@ import AdminQuestionsPage from './pages/admin/AdminQuestionsPage'
 import AdminExamsPage from './pages/admin/AdminExamsPage'
 import AdminStudentsPage from './pages/admin/AdminStudentsPage'
 import AdminMediaPage from './pages/admin/AdminMediaPage'
+import AdminSettingsPage from './pages/admin/AdminSettingsPage'
 import LeaderboardPage from './pages/student/LeaderboardPage'
 import ProfilePage from './pages/student/ProfilePage'
 
@@ -44,6 +45,7 @@ export default function App() {
       <Route path="/admin/exams" element={<AdminRoute><AdminExamsPage /></AdminRoute>} />
       <Route path="/admin/students" element={<AdminRoute><AdminStudentsPage /></AdminRoute>} />
       <Route path="/admin/media" element={<AdminRoute><AdminMediaPage /></AdminRoute>} />
+      <Route path="/admin/settings" element={<AdminRoute><AdminSettingsPage /></AdminRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AuthProvider>
