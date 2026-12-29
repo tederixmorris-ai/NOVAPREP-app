@@ -4,7 +4,9 @@ import { Link } from 'react-router-dom'
 const visual = {
   'BIO 101': { Icon: Leaf, label: 'BIO', caption: 'Living things · nature', background: 'from-emerald-700 via-green-600 to-lime-500' },
   'PHY 101': { Icon: Atom, label: 'PHY', caption: 'Matter · energy · motion', background: 'from-cyan-700 via-blue-700 to-indigo-700' },
-  'CHM 101': { Icon: FlaskConical, label: 'CHM', caption: 'Matter · reactions · bonds', background: 'from-violet-700 via-fuchsia-700 to-purple-600' },
+  'CHEM 101': { Icon: FlaskConical, label: 'CHEM', caption: 'Matter · reactions · bonds', background: 'from-violet-700 via-fuchsia-700 to-purple-600' },
+  'GST 102': { Icon: Languages, label: 'GST', caption: 'Writing · vocabulary · meaning', background: 'from-orange-600 via-amber-500 to-yellow-400' },
+  'GST 103': { Icon: Languages, label: 'GST', caption: 'Reading · analysis · expression', background: 'from-orange-600 via-amber-500 to-yellow-400' },
   'MTH 101': { Icon: Sigma, label: 'MTH', caption: 'Numbers · patterns · logic', background: 'from-blue-700 via-royal to-indigo-700' },
   'GST 101': { Icon: Languages, label: 'GST', caption: 'Language · reading · expression', background: 'from-orange-600 via-amber-500 to-yellow-400' },
 }

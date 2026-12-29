@@ -13,7 +13,7 @@ export const adminActivities = [
 export const adminCourses = [
   { code: 'MTH 101', title: 'Elementary Mathematics', department: 'General Studies', level: '100L', questions: 248, status: 'Active' },
   { code: 'PHY 101', title: 'Introductory Physics', department: 'Physical Sciences', level: '100L', questions: 184, status: 'Active' },
-  { code: 'CHM 101', title: 'Introductory Chemistry', department: 'Physical Sciences', level: '100L', questions: 172, status: 'Active' },
+  { code: 'CHEM 101', title: 'Introductory Chemistry', department: 'Physical Sciences', level: '100L', questions: 172, status: 'Active' },
   { code: 'BIO 101', title: 'General Biology', department: 'Life Sciences', level: '100L', questions: 160, status: 'Draft' },
 ]
 export const adminStudents = [

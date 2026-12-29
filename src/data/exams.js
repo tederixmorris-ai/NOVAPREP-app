@@ -24,10 +24,12 @@ export const examCatalog = {
   'mth-revision': { title: 'MTH 101 revision test', courseCode: 'MTH 101', mode: 'Examination', durationMinutes: 45, questions: sharedQuestions },
   'phy-motion': { title: 'Motion and forces', courseCode: 'PHY 101', mode: 'Practice', durationMinutes: null, questions: sharedQuestions.map((question, index) => ({ ...question, id: `motion-${index + 1}`, prompt: `Physics practice question ${index + 1}: ${question.prompt}`, explanation: 'This demonstration explanation will be replaced with the official course explanation.' })) },
   'phy-energy': { title: 'Work, energy and power', courseCode: 'PHY 101', mode: 'Practice', durationMinutes: null, questions: sharedQuestions.map((question, index) => ({ ...question, id: `energy-${index + 1}` })) },
-  'chm-atoms': { title: 'Atomic structure', courseCode: 'CHM 101', mode: 'Practice', durationMinutes: null, questions: sharedQuestions.map((question, index) => ({ ...question, id: `atoms-${index + 1}`, prompt: `Chemistry practice question ${index + 1}: ${question.prompt}` })) },
-  'chm-bonding': { title: 'Chemical bonding', courseCode: 'CHM 101', mode: 'Practice', durationMinutes: null, questions: sharedQuestions.map((question, index) => ({ ...question, id: `bonding-${index + 1}` })) },
+  'chm-atoms': { title: 'Atomic structure', courseCode: 'CHEM 101', mode: 'Practice', durationMinutes: null, questions: sharedQuestions.map((question, index) => ({ ...question, id: `atoms-${index + 1}`, prompt: `Chemistry practice question ${index + 1}: ${question.prompt}` })) },
+  'chm-bonding': { title: 'Chemical bonding', courseCode: 'CHEM 101', mode: 'Practice', durationMinutes: null, questions: sharedQuestions.map((question, index) => ({ ...question, id: `bonding-${index + 1}` })) },
   'bio-cells': { title: 'Cell biology', courseCode: 'BIO 101', mode: 'Practice', durationMinutes: null, questions: sharedQuestions.map((question, index) => ({ ...question, id: `cells-${index + 1}` })) },
   'gst-english': { title: 'Comprehension and usage', courseCode: 'GST 101', mode: 'Practice', durationMinutes: null, questions: sharedQuestions.map((question, index) => ({ ...question, id: `english-${index + 1}` })) },
+  'gst-102-english': { title: 'Academic writing and vocabulary', courseCode: 'GST 102', mode: 'Practice', durationMinutes: null, questions: sharedQuestions.map((question, index) => ({ ...question, id: `gst102-${index + 1}` })) },
+  'gst-103-english': { title: 'Advanced comprehension', courseCode: 'GST 103', mode: 'Practice', durationMinutes: null, questions: sharedQuestions.map((question, index) => ({ ...question, id: `gst103-${index + 1}` })) },
 }
 
 export function getExam(testId) { return examCatalog[testId] }
