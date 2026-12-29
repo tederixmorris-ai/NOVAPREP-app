@@ -275,3 +275,14 @@ Still requires live verification:
 - Apply migration `007_harden_exam_attempts.sql` through Supabase/GitHub Actions.
 - Test admin student status updates against production RLS.
 - Test expired and duplicate attempts with authenticated Supabase users.
+## Phase 3 session update — 2026-12-29
+
+### PWA implementation
+
+- **COMPLETED AND TESTED:** Added `vite-plugin-pwa` with a generated Web App Manifest and service worker.
+- **COMPLETED AND TESTED:** Configured NOVAPREP name, short name, description, standalone display, portrait orientation, theme/background colours, and 192px/512px/maskable icons.
+- **COMPLETED AND TESTED:** Added install prompt handling through `beforeinstallprompt`, service-worker update prompting, and online/offline status messaging.
+- **COMPLETED AND TESTED:** Precache is limited to the application shell and static assets. Runtime caching is limited to public images and Google font resources; Supabase data, student information, examination answers, and results are not cached by the service worker.
+- **COMPLETED AND TESTED:** Offline messaging explicitly prevents treating offline exam submission/results as trusted. The server remains authoritative for attempt validation and scoring.
+- **COMPLETED AND TESTED:** Production build generated `dist/manifest.webmanifest`, `dist/sw.js`, and Workbox assets. Icon dimensions were verified at 192x192, 512x512, and 512x512 maskable.
+- **IMPLEMENTED BUT NOT TESTED:** Final Android installation and offline navigation should be confirmed on a physical Android device over HTTPS after deployment.
