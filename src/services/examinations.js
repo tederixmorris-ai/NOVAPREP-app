@@ -2,11 +2,11 @@ import { supabase } from '../lib/supabase'
 
 export async function fetchExamination(examinationId) {
   if (!supabase) return { data: null, error: null, source: 'demo' }
-  const { data, error } = await supabase.from('examinations').select('id, title, mode, duration_minutes, courses(code), examination_questions(position, marks, questions(id, prompt, explanation, question_options(id, option_label, option_text)))').eq('id', examinationId).eq('status', 'published').maybeSingle()
+  const { data, error } = await supabase.from('examinations').select('id, title, mode, duration_minutes, courses(code), examination_questions(position, marks, questions(id, prompt, explanation, courses(code), question_options(id, option_label, option_text)))').eq('id', examinationId).eq('status', 'published').maybeSingle()
   if (error || !data) return { data: null, error, source: 'demo' }
   const questions = (data.examination_questions || []).sort((a, b) => a.position - b.position).map((item) => {
     const options = (item.questions.question_options || []).sort((a, b) => a.option_label.localeCompare(b.option_label))
-    return { id: item.questions.id, prompt: item.questions.prompt, explanation: item.questions.explanation || '', options: options.map((option) => option.option_text), optionIds: options.map((option) => option.id) }
+    return { id: item.questions.id, prompt: item.questions.prompt, explanation: item.questions.explanation || '', subject: item.questions.courses?.code || null, options: options.map((option) => option.option_text), optionIds: options.map((option) => option.id) }
   })
   return { data: { id: data.id, title: data.title, courseCode: data.courses?.code || '', mode: data.mode === 'examination' ? 'Examination' : 'Practice', durationMinutes: data.duration_minutes, questions }, error: null, source: 'supabase' }
 }

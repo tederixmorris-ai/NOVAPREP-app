@@ -36,6 +36,12 @@ function prepareExam(exam, testId) {
   return { ...exam, questions: shuffleQuestions(exam.questions) }
 }
 
+function filterSelectedCourses(exam, selectedCourses) {
+  if (!exam || !Array.isArray(selectedCourses) || !selectedCourses.length || !exam.questions?.some((question) => question.subject)) return exam
+  const questions = exam.questions.filter((question) => selectedCourses.includes(question.subject))
+  return questions.length ? { ...exam, questions } : exam
+}
+
 function ResultView({ exam, answers, live, serverResult, onRetry }) {
   if (live && !serverResult) return <StudentShell><div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-10 text-center"><div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-blue-100 border-t-royal" /><h1 className="mt-5 font-display text-2xl font-bold text-ink">Submitting your attempt</h1><p className="mt-2 text-sm text-slate-500">Your answers are being scored securely.</p></div></StudentShell>
   const score = serverResult ? Number(serverResult.correct_count || 0) : getScore(exam.questions, answers)
@@ -49,7 +55,8 @@ export default function ExamPage() {
   const location = useLocation()
   const navigate = useNavigate()
   const selectedSessionMinutes = Number(location.state?.sessionMinutes || location.state?.practiceMinutes) || null
-  const demoExam = prepareExam(getExam(testId), testId)
+  const selectedCourses = Array.isArray(location.state?.selectedCourses) ? location.state.selectedCourses : null
+  const demoExam = prepareExam(filterSelectedCourses(getExam(testId), selectedCourses), testId)
   const { user } = useAuth()
   const [exam, setExam] = useState(demoExam)
   const [live, setLive] = useState(false)
@@ -64,7 +71,7 @@ export default function ExamPage() {
   const [calculatorOpen, setCalculatorOpen] = useState(false)
   const [confirmation, setConfirmation] = useState(null)
 
-  useEffect(() => { let mounted = true; fetchExamination(testId).then((result) => { if (mounted && result.data) { const preparedExam = prepareExam(result.data, testId); setExam(preparedExam); setLive(true); const minutes = selectedSessionMinutes || preparedExam.durationMinutes; setSecondsLeft(minutes ? minutes * 60 : null) } }); return () => { mounted = false } }, [testId, selectedSessionMinutes])
+  useEffect(() => { let mounted = true; fetchExamination(testId).then((result) => { if (mounted && result.data) { const preparedExam = prepareExam(filterSelectedCourses(result.data, selectedCourses), testId); setExam(preparedExam); setLive(true); const minutes = selectedSessionMinutes || preparedExam.durationMinutes; setSecondsLeft(minutes ? minutes * 60 : null) } }); return () => { mounted = false } }, [testId, selectedSessionMinutes, selectedCourses])
   useEffect(() => { if (!live || !exam?.id || !user?.id || attemptStarted.current) return; attemptStarted.current = true; createAttempt(exam.id, user.id).then(({ data }) => { if (data) setAttemptId(data.id) }) }, [exam, live, user])
   useEffect(() => { if (!submitted || !exam) return; if (!live) { saveExamResult(testId, exam, answers); return }; if (!attemptId) return; const payload = Object.fromEntries(Object.entries(answers).map(([questionId, optionIndex]) => [questionId, exam.questions.find((question) => question.id === questionId)?.optionIds?.[optionIndex] || ''])); const sessionSeconds = (selectedSessionMinutes || exam.durationMinutes) * 60; submitAttempt(attemptId, payload, sessionSeconds ? sessionSeconds - (secondsLeft || 0) : null).then(({ data }) => { if (data) setServerResult(data) }) }, [submitted, exam, answers, live, attemptId, secondsLeft, testId, selectedSessionMinutes])
   useEffect(() => { if (!exam) return; try { const saved = JSON.parse(localStorage.getItem(draftKey(testId))); if (saved) { setCurrent(saved.current || 0); setAnswers(saved.answers || {}); setFlagged(saved.flagged || {}); if (typeof saved.secondsLeft === 'number') setSecondsLeft(saved.secondsLeft) } } catch { localStorage.removeItem(draftKey(testId)) } }, [exam, testId])
