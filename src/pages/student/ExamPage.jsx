@@ -14,6 +14,28 @@ import { formatTime, getScore } from '../../utils/exam'
 
 function draftKey(testId) { return `novaprep-exam-draft:${testId}` }
 
+function shuffleQuestions(questions) {
+  const shuffled = [...questions]
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const randomIndex = Math.floor(Math.random() * (index + 1))
+    ;[shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]]
+  }
+  return shuffled
+}
+
+function prepareExam(exam, testId) {
+  if (!exam?.questions?.length) return exam
+  try {
+    const saved = JSON.parse(localStorage.getItem(draftKey(testId)))
+    if (Array.isArray(saved?.questionOrder) && saved.questionOrder.length === exam.questions.length) {
+      const questionsById = new Map(exam.questions.map((question) => [question.id, question]))
+      const ordered = saved.questionOrder.map((id) => questionsById.get(id)).filter(Boolean)
+      if (ordered.length === exam.questions.length) return { ...exam, questions: ordered }
+    }
+  } catch { /* Start with a new randomized order when the draft is unreadable. */ }
+  return { ...exam, questions: shuffleQuestions(exam.questions) }
+}
+
 function ResultView({ exam, answers, live, serverResult, onRetry }) {
   if (live && !serverResult) return <StudentShell><div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-10 text-center"><div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-blue-100 border-t-royal" /><h1 className="mt-5 font-display text-2xl font-bold text-ink">Submitting your attempt</h1><p className="mt-2 text-sm text-slate-500">Your answers are being scored securely.</p></div></StudentShell>
   const score = serverResult ? Number(serverResult.correct_count || 0) : getScore(exam.questions, answers)
@@ -26,7 +48,7 @@ export default function ExamPage() {
   const { testId } = useParams()
   const location = useLocation()
   const selectedPracticeMinutes = Number(location.state?.practiceMinutes) || null
-  const demoExam = getExam(testId)
+  const demoExam = prepareExam(getExam(testId), testId)
   const { user } = useAuth()
   const [exam, setExam] = useState(demoExam)
   const [live, setLive] = useState(false)
@@ -40,11 +62,11 @@ export default function ExamPage() {
   const [submitted, setSubmitted] = useState(false)
   const [calculatorOpen, setCalculatorOpen] = useState(false)
 
-  useEffect(() => { let mounted = true; fetchExamination(testId).then((result) => { if (mounted && result.data) { setExam(result.data); setLive(true); const minutes = result.data.mode === 'Practice' ? selectedPracticeMinutes : result.data.durationMinutes; setSecondsLeft(minutes ? minutes * 60 : null) } }); return () => { mounted = false } }, [testId, selectedPracticeMinutes])
+  useEffect(() => { let mounted = true; fetchExamination(testId).then((result) => { if (mounted && result.data) { const preparedExam = prepareExam(result.data, testId); setExam(preparedExam); setLive(true); const minutes = preparedExam.mode === 'Practice' ? selectedPracticeMinutes : preparedExam.durationMinutes; setSecondsLeft(minutes ? minutes * 60 : null) } }); return () => { mounted = false } }, [testId, selectedPracticeMinutes])
   useEffect(() => { if (!live || !exam?.id || !user?.id || attemptStarted.current) return; attemptStarted.current = true; createAttempt(exam.id, user.id).then(({ data }) => { if (data) setAttemptId(data.id) }) }, [exam, live, user])
   useEffect(() => { if (!submitted || !exam) return; if (!live) { saveExamResult(testId, exam, answers); return }; if (!attemptId) return; const payload = Object.fromEntries(Object.entries(answers).map(([questionId, optionIndex]) => [questionId, exam.questions.find((question) => question.id === questionId)?.optionIds?.[optionIndex] || ''])); submitAttempt(attemptId, payload, exam.durationMinutes ? exam.durationMinutes * 60 - (secondsLeft || 0) : null).then(({ data }) => { if (data) setServerResult(data) }) }, [submitted, exam, answers, live, attemptId, secondsLeft, testId])
   useEffect(() => { if (!exam) return; try { const saved = JSON.parse(localStorage.getItem(draftKey(testId))); if (saved) { setCurrent(saved.current || 0); setAnswers(saved.answers || {}); setFlagged(saved.flagged || {}); if (typeof saved.secondsLeft === 'number') setSecondsLeft(saved.secondsLeft) } } catch { localStorage.removeItem(draftKey(testId)) } }, [exam, testId])
-  useEffect(() => { if (!exam || submitted) return; localStorage.setItem(draftKey(testId), JSON.stringify({ current, answers, flagged, secondsLeft })) }, [exam, testId, current, answers, flagged, secondsLeft, submitted])
+  useEffect(() => { if (!exam || submitted) return; localStorage.setItem(draftKey(testId), JSON.stringify({ current, answers, flagged, secondsLeft, questionOrder: exam.questions.map((item) => item.id) })) }, [exam, testId, current, answers, flagged, secondsLeft, submitted])
   useEffect(() => { if (!exam || submitted || secondsLeft === null) return; if (secondsLeft <= 0) { setSubmitted(true); localStorage.removeItem(draftKey(testId)); return }; const interval = window.setInterval(() => setSecondsLeft((value) => value - 1), 1000); return () => window.clearInterval(interval) }, [exam, submitted, secondsLeft, testId])
 
   const question = exam?.questions[current]
