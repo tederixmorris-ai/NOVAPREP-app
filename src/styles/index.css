@@ -34,6 +34,20 @@ html[data-theme='dark'] textarea { color: #f8fafc !important; }
   animation: hero-badge-glow 2.8s ease-in-out infinite;
 }
 
+@keyframes welcome-enter {
+  from { opacity: 0; transform: scale(.96) translateY(12px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes welcome-exit {
+  from { opacity: 1; visibility: visible; }
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+
+.welcome-splash { animation: welcome-exit .5s ease 2.1s forwards; }
+.welcome-splash-content { animation: welcome-enter .7s cubic-bezier(.22, 1, .36, 1) both; }
+
 @media (prefers-reduced-motion: reduce) {
-  .hero-badge { animation: none; }
+  .hero-badge, .welcome-splash, .welcome-splash-content { animation: none; }
+  .welcome-splash { opacity: 1; }
 }

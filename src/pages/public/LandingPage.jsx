@@ -1,9 +1,19 @@
 import { BarChart3, BookOpenCheck, CheckCircle2, Clock3, ShieldCheck, Sparkles, Target } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import Button from '../../components/common/Button'
 import ClassGallery from '../../components/common/ClassGallery'
 import SectionHeading from '../../components/common/SectionHeading'
 import PublicFooter from '../../components/layout/PublicFooter'
 import PublicHeader from '../../components/layout/PublicHeader'
+import Logo from '../../components/common/Logo'
+
+function WelcomeSplash({ onDone }) {
+  useEffect(() => {
+    const timer = window.setTimeout(onDone, 2600)
+    return () => window.clearTimeout(timer)
+  }, [onDone])
+  return <div className="welcome-splash fixed inset-0 z-[100] grid place-items-center bg-ink px-6 text-center text-white" role="status" aria-label="Welcome to NOVA on campus"><div className="welcome-splash-content"><div className="mx-auto mb-8 w-fit rounded-2xl bg-white/10 p-3"><Logo light large /></div><p className="text-xs font-bold uppercase tracking-[0.28em] text-cyan-300">NOVAPREP</p><h1 className="mt-4 font-display text-4xl font-bold tracking-tight sm:text-6xl">Welcome to NOVA<br /><span className="text-cyan-300">on campus.</span></h1><p className="mx-auto mt-5 max-w-md text-sm leading-6 text-blue-100/75">Your focused space to prepare, practise and perform with confidence.</p><button type="button" onClick={onDone} className="mt-8 rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold text-white hover:bg-white/20">Skip intro</button></div></div>
+}
 
 const features = [
   { icon: BookOpenCheck, title: 'Practice with purpose', text: 'Move through organized question sets built around the courses you are currently taking.' },
@@ -18,7 +28,10 @@ const steps = [
 ]
 
 export default function LandingPage() {
+  const [showWelcome, setShowWelcome] = useState(() => { try { return !sessionStorage.getItem('novaprep-welcome-seen') } catch { return false } })
+  const dismissWelcome = () => { try { sessionStorage.setItem('novaprep-welcome-seen', 'true') } catch { /* Storage may be unavailable. */ } setShowWelcome(false) }
   return <div className="overflow-hidden bg-mist text-slate-900">
+    {showWelcome && <WelcomeSplash onDone={dismissWelcome} />}
     <section className="relative bg-ink">
       <PublicHeader />
       <div className="pointer-events-none absolute -right-40 top-20 h-96 w-96 rounded-full bg-royal/25 blur-3xl" />
