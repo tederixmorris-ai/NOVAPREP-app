@@ -3,11 +3,11 @@ import { parseQuestionsCsv } from '../utils/csv'
 
 export async function validateQuestionCsv(text) { return parseQuestionsCsv(text) }
 
-export async function importQuestions({ courseId, rows, createdBy }) {
+export async function importQuestions({ courseId, rows, createdBy, isPublished = false }) {
   if (!supabase) return { data: null, error: new Error('Supabase is not configured.') }
   const inserted = []
   for (const row of rows) {
-    const { data: question, error: questionError } = await supabase.from('questions').insert({ course_id: courseId, prompt: row.question, created_by: createdBy, is_published: false }).select('id').single()
+    const { data: question, error: questionError } = await supabase.from('questions').insert({ course_id: courseId, prompt: row.question, created_by: createdBy, is_published: isPublished }).select('id').single()
     if (questionError) return { data: inserted, error: questionError }
     const options = ['A', 'B', 'C', 'D'].map((label) => ({ question_id: question.id, option_label: label, option_text: row[`option_${label.toLowerCase()}`] }))
     const { data: optionRows, error: optionsError } = await supabase.from('question_options').insert(options).select('id, option_label')

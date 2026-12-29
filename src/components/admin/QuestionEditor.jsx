@@ -1,7 +1,8 @@
-import { Save, X } from 'lucide-react'
+import { Save, Sparkles, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import Button from '../common/Button'
 import TextField from '../forms/TextField'
+import { generateQuestionExplanation } from '../../services/questionAssistant'
 
 const blank = { courseId: '', prompt: '', difficulty: 'Starter', explanation: '', options: ['', '', '', ''], correctOption: 'A', isPublished: false }
 
@@ -9,6 +10,7 @@ export default function QuestionEditor({ courses, editing, onCancel, onSave }) {
   const [form, setForm] = useState(blank)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [assistantLoading, setAssistantLoading] = useState(false)
 
   useEffect(() => {
     setForm(editing ? {
@@ -24,6 +26,11 @@ export default function QuestionEditor({ courses, editing, onCancel, onSave }) {
 
   const update = (key, value) => setForm((current) => ({ ...current, [key]: value }))
   const updateOption = (index, value) => setForm((current) => ({ ...current, options: current.options.map((option, optionIndex) => optionIndex === index ? value : option) }))
+
+  const explainWithAI = async () => {
+    setError(''); setAssistantLoading(true)
+    try { const explanation = await generateQuestionExplanation({ prompt: form.prompt, options: form.options, correctOption: form.correctOption }); update('explanation', explanation) } catch (assistantError) { setError(assistantError.message || 'Unable to generate an AI explanation.') } finally { setAssistantLoading(false) }
+  }
 
   const submit = async (event) => {
     event.preventDefault()
@@ -59,7 +66,7 @@ export default function QuestionEditor({ courses, editing, onCancel, onSave }) {
       </div>
       <div><label htmlFor="correct-option" className="mb-2 block text-sm font-semibold text-slate-700">Correct answer</label><select id="correct-option" value={form.correctOption} onChange={(event) => update('correctOption', event.target.value)} className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm outline-none focus:border-royal focus:ring-4 focus:ring-blue-100"><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
       <label className="flex items-center gap-3 text-sm font-semibold text-slate-700"><input type="checkbox" checked={form.isPublished} onChange={(event) => update('isPublished', event.target.checked)} className="h-5 w-5 rounded border-slate-300 text-royal focus:ring-royal" /> Publish this question to students</label>
-      <TextField id="question-explanation" label="Explanation (optional)" placeholder="Explain why the answer is correct" value={form.explanation} onChange={(event) => update('explanation', event.target.value)} />
+      <div><div className="flex items-center justify-between gap-3"><label htmlFor="question-explanation" className="mb-2 block text-sm font-semibold text-slate-700">Detailed explanation (optional)</label><button type="button" onClick={explainWithAI} disabled={assistantLoading || !form.prompt.trim() || form.options.some((option) => !option.trim())} className="mb-2 inline-flex items-center gap-1.5 rounded-lg bg-violet-50 px-3 py-2 text-xs font-bold text-violet-700 hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-50"><Sparkles size={14} /> {assistantLoading ? 'Generating…' : 'Explain with AI'}</button></div><textarea id="question-explanation" rows="6" placeholder="Explain why the answer is correct" value={form.explanation} onChange={(event) => update('explanation', event.target.value)} className="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm outline-none focus:border-royal focus:ring-4 focus:ring-blue-100" /></div>
       {error && <p role="alert" className="text-sm font-semibold text-rose-600">{error}</p>}
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"><Button type="button" variant="secondary" onClick={onCancel}>Cancel</Button><Button type="submit" loading={saving}><Save size={16} /> Save question</Button></div>
     </form>

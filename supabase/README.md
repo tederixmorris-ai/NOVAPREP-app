@@ -19,4 +19,19 @@ The `Deploy Supabase migrations` GitHub Actions workflow automatically applies n
 
 The frontend continues to deploy automatically through the repository's Vercel integration.
 
+## AI question explanations
+
+The admin question editor's **Explain with AI** action calls the `question-assistant`
+Edge Function. The OpenAI key must remain a Supabase secret and must never be added to
+frontend environment variables:
+
+```bash
+supabase functions deploy question-assistant
+supabase secrets set OPENAI_API_KEY=your-key OPENAI_MODEL=gpt-4o-mini
+```
+
+The function verifies the signed-in user's `admin` profile before calling OpenAI. If the
+function or secret is not configured, administrators can still create, upload and save
+questions as drafts; only AI-generated explanations will be unavailable.
+
 The answer key is isolated in `question_answer_keys` and has administrator-only RLS. Students can read `questions` and `question_options` without receiving correct answers. Submission scoring is performed by `submit_exam_attempt`, a security-definer function that validates ownership, prevents duplicate submissions, calculates marks and writes the result.
