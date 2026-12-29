@@ -259,3 +259,19 @@ The largest gap is that several UI surfaces still fall back to fabricated demo d
 - GitHub Actions requires `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD` secrets for automatic migration deployment.
 - Supabase Auth email confirmation and password recovery settings must be configured intentionally for the generated internal-email login design.
 - A production custom domain is optional; current Vercel production domain is `https://novaprep-eta.vercel.app`.
+
+## Phase 2 session update — 2026-12-29
+
+Implemented and verified in this session:
+
+- Repaired admin student management to load live student profiles and persist activation/deactivation through Supabase (`src/services/adminStudents.js`, `src/pages/admin/AdminStudentsPage.jsx`).
+- Removed live-mode demo fallbacks from course, question, examination, leaderboard and student result services; configured Supabase errors now produce empty/error states instead of fabricated records.
+- Added migration `007_harden_exam_attempts.sql` with published/available exam insert policy, one active attempt per student/exam, and server-derived elapsed time/expiry enforcement in the scoring RPC.
+- Set admin course/exam/question pages to start empty while live data loads instead of showing fabricated records first.
+- Re-ran validation, core tests, ESLint and production build successfully.
+
+Still requires live verification:
+
+- Apply migration `007_harden_exam_attempts.sql` through Supabase/GitHub Actions.
+- Test admin student status updates against production RLS.
+- Test expired and duplicate attempts with authenticated Supabase users.

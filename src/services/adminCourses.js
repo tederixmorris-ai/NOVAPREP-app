@@ -38,7 +38,7 @@ function toPayload(course, departmentId, levelId) {
 export async function fetchAdminCourses() {
   if (!supabase) return { data: demoCourses, error: null, source: 'demo' }
   const { data, error } = await supabase.from('courses').select(courseSelect).order('code')
-  if (error) return { data: demoCourses, error, source: 'demo' }
+  if (error) return { data: [], error, source: 'supabase' }
   return { data: data.map(mapCourse), error: null, source: 'supabase' }
 }
 

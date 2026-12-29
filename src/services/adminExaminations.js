@@ -7,7 +7,7 @@ function mapExam(row) {
 export async function fetchAdminExaminations() {
   if (!supabase) return { data: null, error: null, source: 'demo' }
   const { data, error } = await supabase.from('examinations').select('id, title, mode, duration_minutes, status, starts_at, ends_at, courses(code), examination_questions(count)').order('created_at', { ascending: false })
-  if (error) return { data: null, error, source: 'demo' }
+  if (error) return { data: [], error, source: 'supabase' }
   return { data: data.map(mapExam), error: null, source: 'supabase' }
 }
 

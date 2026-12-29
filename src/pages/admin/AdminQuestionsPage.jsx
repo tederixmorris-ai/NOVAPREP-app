@@ -9,10 +9,8 @@ import { createQuestion, deleteQuestion, fetchAdminQuestions, updateQuestion } f
 import { importQuestions } from '../../services/questionImport'
 import { parseQuestionsCsv } from '../../utils/csv'
 
-const examples = [{ id: 1, course: 'MTH 101', question: 'If 3x + 5 = 20, what is x?', difficulty: 'Starter', status: 'Published' }, { id: 2, course: 'PHY 101', question: 'Which quantity is measured in newtons?', difficulty: 'Intermediate', status: 'Published' }, { id: 3, course: 'CHM 101', question: 'What is the charge of an electron?', difficulty: 'Starter', status: 'Draft' }]
-
 export default function AdminQuestionsPage() {
-  const { user } = useAuth(); const inputRef = useRef(null); const [query, setQuery] = useState(''); const [csvStatus, setCsvStatus] = useState(null); const [questions, setQuestions] = useState(examples); const [courses, setCourses] = useState([]); const [courseId, setCourseId] = useState(''); const [source, setSource] = useState('demo'); const [importing, setImporting] = useState(false); const [importMessage, setImportMessage] = useState(''); const [editorOpen, setEditorOpen] = useState(false); const [editing, setEditing] = useState(null)
+  const { user } = useAuth(); const inputRef = useRef(null); const [query, setQuery] = useState(''); const [csvStatus, setCsvStatus] = useState(null); const [questions, setQuestions] = useState([]); const [courses, setCourses] = useState([]); const [courseId, setCourseId] = useState(''); const [source, setSource] = useState('demo'); const [importing, setImporting] = useState(false); const [importMessage, setImportMessage] = useState(''); const [editorOpen, setEditorOpen] = useState(false); const [editing, setEditing] = useState(null)
   useEffect(() => { fetchAdminQuestions().then((result) => { if (result.data) setQuestions(result.data); setSource(result.source) }); fetchCourses().then((result) => setCourses(result.data)) }, [])
   const filtered = questions.filter((item) => `${item.course} ${item.question}`.toLowerCase().includes(query.toLowerCase()))
   const onFile = (event) => { const file = event.target.files?.[0]; if (!file) return; setImportMessage(''); const reader = new FileReader(); reader.onload = () => setCsvStatus({ ...parseQuestionsCsv(String(reader.result)), file: file.name }); reader.readAsText(file) }

@@ -12,6 +12,6 @@ export async function fetchLeaderboard(courseId = null) {
   if (!supabase) return { data: demoLeaderboard, error: null, source: 'demo' }
   // A production leaderboard should use an aggregate view/RPC, not expose raw student identity.
   const { data, error } = await supabase.rpc('get_leaderboard', { requested_course_id: courseId })
-  if (error || !data) return { data: demoLeaderboard, error, source: 'demo' }
+  if (error || !data) return { data: [], error, source: 'supabase' }
   return { data, error: null, source: 'supabase' }
 }

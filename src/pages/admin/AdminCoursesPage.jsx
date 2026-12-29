@@ -2,7 +2,6 @@ import { Edit3, Plus, Search, Trash2, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import AdminShell from '../../components/layout/AdminShell'
 import Button from '../../components/common/Button'
-import { adminCourses as demoCourses } from '../../data/adminData'
 import { createCourse, deleteCourse, fetchAdminCourses, updateCourse } from '../../services/adminCourses'
 
 const emptyCourse = { code: '', title: '', department: 'General Studies', level: '100L', lecturer: '', description: '', status: 'Draft', questions: 0 }
@@ -13,7 +12,7 @@ function CourseForm({ value, onChange, onSubmit, onCancel, loading }) {
 }
 
 export default function AdminCoursesPage() {
-  const [courses, setCourses] = useState(demoCourses)
+  const [courses, setCourses] = useState([])
   const [source, setSource] = useState('demo')
   const [query, setQuery] = useState('')
   const [form, setForm] = useState(null)

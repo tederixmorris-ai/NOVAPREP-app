@@ -6,11 +6,9 @@ import { useAuth } from '../../context/useAuth'
 import { fetchCourses } from '../../services/courses'
 import { createAdminExamination, fetchAdminExaminations } from '../../services/adminExaminations'
 
-const demoExams = [{ id: 1, title: 'MTH 101 revision test', course: 'MTH 101', mode: 'Examination', questions: 40, duration: 45, status: 'Published', availability: 'Always available' }, { id: 2, title: 'PHY 101 motion and forces', course: 'PHY 101', mode: 'Practice', questions: 20, duration: 25, status: 'Published', availability: 'Always available' }, { id: 3, title: 'CHM 101 mid-semester check', course: 'CHM 101', mode: 'Examination', questions: 30, duration: 40, status: 'Draft', availability: 'Not scheduled' }]
-
 export default function AdminExamsPage() {
   const { user } = useAuth()
-  const [exams, setExams] = useState(demoExams)
+  const [exams, setExams] = useState([])
   const [courses, setCourses] = useState([])
   const [source, setSource] = useState('demo')
   const [showForm, setShowForm] = useState(false)

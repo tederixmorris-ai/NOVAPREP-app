@@ -18,7 +18,7 @@ function mapQuestion(row) {
 export async function fetchAdminQuestions() {
   if (!supabase) return { data: null, error: null, source: 'demo' }
   const { data, error } = await supabase.from('questions').select('id, course_id, prompt, difficulty, explanation, is_published, courses(code), question_options(id, option_label, option_text), question_answer_keys(option_id)').order('created_at', { ascending: false })
-  if (error) return { data: null, error, source: 'demo' }
+  if (error) return { data: [], error, source: 'supabase' }
   return { data: data.map(mapQuestion), error: null, source: 'supabase' }
 }
 

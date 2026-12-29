@@ -7,7 +7,8 @@ Apply all migrations through the Supabase SQL editor or Supabase CLI. After appl
 1. Configure the frontend with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
 2. In Supabase Authentication settings, disable email confirmation. NOVAPREP uses a generated internal auth identity so users never enter or receive email.
 3. Apply `006_tederix_admin.sql` to make the `tederix` username the only administrator profile. Ordinary registration creates `student` profiles, and the database guard prevents other usernames from receiving the `admin` role.
-4. Seed courses, questions, answer keys and examinations through the admin workflow.
+4. Apply `007_harden_exam_attempts.sql` to enforce published/available examinations, one active attempt per student/exam, and server-derived elapsed time.
+5. Seed courses, questions, answer keys and examinations through the admin workflow.
 
 ## Automatic production migrations
 
