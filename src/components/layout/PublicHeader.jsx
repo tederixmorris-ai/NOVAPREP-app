@@ -17,7 +17,7 @@ export default function PublicHeader() {
           <Link to="/login" className="text-sm font-semibold text-white hover:text-cyan-200">Student login</Link>
           <Button to="/register" variant="secondary" className="border-white/20 bg-white/10 text-white hover:bg-white/20">Get started</Button>
         </nav>
-        <button className="rounded-lg p-2 text-white md:hidden" onClick={() => setOpen(!open)} aria-label={open ? 'Close menu' : 'Open menu'}>
+        <button type="button" className="rounded-lg p-2 text-white md:hidden" onClick={() => setOpen(!open)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open}>
           {open ? <X size={22} /> : <Menu size={22} />}
         </button>
       </div>
@@ -25,7 +25,8 @@ export default function PublicHeader() {
         <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
           <a href="#features" onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-sm text-blue-100">Features</a>
           <a href="#how-it-works" onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-sm text-blue-100">How it works</a>
-          <Link to="/login" className="rounded-lg px-3 py-3 text-sm font-semibold text-white">Student login</Link>
+          <a href="#about" onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-sm text-blue-100">About</a>
+          <Link to="/login" onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-sm font-semibold text-white">Student login</Link>
           <Button to="/register" className="mt-2">Get started</Button>
         </nav>
       </div>}
