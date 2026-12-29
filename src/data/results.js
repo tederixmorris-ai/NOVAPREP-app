@@ -10,4 +10,5 @@ const demoResults = [
 
 const storageKey = 'novaprep-results'
 export function getResults() { try { const saved = JSON.parse(localStorage.getItem(storageKey)); return Array.isArray(saved) ? saved : demoResults } catch { return demoResults } }
+export function getLocalResults() { return getResults().filter((item) => !item.id.startsWith('demo-')) }
 export function saveExamResult(testId, exam, answers) { const score = getScore(exam.questions, answers); const result = { id: `${testId}-${Date.now()}`, title: exam.title, courseCode: exam.courseCode, date: new Date().toISOString(), score, total: exam.questions.length, percentage: Math.round((score / exam.questions.length) * 100), duration: exam.durationMinutes ? `${exam.durationMinutes} min limit` : 'Practice', mode: exam.mode }; const current = getResults().filter((item) => !item.id.startsWith('demo-')); localStorage.setItem(storageKey, JSON.stringify([result, ...current])); return result }

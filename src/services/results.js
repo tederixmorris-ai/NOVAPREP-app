@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase'
-import { getResults as getDemoResults } from '../data/results'
+import { getLocalResults } from '../data/results'
 
 function mapAttempt(row) {
   const total = Number(row.correct_count || 0) + Number(row.incorrect_count || 0) + Number(row.unanswered_count || 0)
@@ -7,8 +7,11 @@ function mapAttempt(row) {
 }
 
 export async function fetchStudentResults(studentId) {
-  if (!supabase || !studentId) return { data: getDemoResults(), error: null, source: 'demo' }
+  const localResults = getLocalResults()
+  if (!supabase || !studentId) return { data: localResults, error: null, source: localResults.length ? 'local' : 'demo' }
   const { data, error } = await supabase.from('examination_attempts').select('id, started_at, submitted_at, time_spent_seconds, percentage, correct_count, incorrect_count, unanswered_count, examinations(title, mode, courses(code))').eq('student_id', studentId).eq('status', 'submitted').order('submitted_at', { ascending: false })
-  if (error) return { data: [], error, source: 'supabase' }
-  return { data: (data || []).map(mapAttempt), error: null, source: 'supabase' }
+  if (error) return { data: localResults, error, source: localResults.length ? 'local' : 'supabase' }
+  const liveResults = (data || []).map(mapAttempt)
+  const liveIds = new Set(liveResults.map((result) => result.id))
+  return { data: [...liveResults, ...localResults.filter((result) => !liveIds.has(result.id))], error: null, source: 'supabase' }
 }
