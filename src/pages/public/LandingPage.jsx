@@ -22,13 +22,13 @@ export default function LandingPage() {
     <section className="relative bg-ink">
       <PublicHeader />
       <div className="pointer-events-none absolute -right-40 top-20 h-96 w-96 rounded-full bg-royal/25 blur-3xl" />
-      <div className="mx-auto grid min-h-[680px] max-w-7xl items-center gap-14 px-5 pb-20 pt-32 lg:grid-cols-[1.05fr_.95fr] lg:px-8 lg:pb-24 lg:pt-40">
+      <div className="mx-auto grid min-h-[720px] max-w-7xl items-center gap-14 px-5 pb-20 pt-36 lg:grid-cols-[1.05fr_.95fr] lg:px-8 lg:pb-24 lg:pt-40">
         <div className="relative z-10">
-          <div className="hero-badge mb-6 inline-flex items-center gap-2 rounded-full border border-cyan-300/40 bg-cyan-300/20 px-3 py-1.5 text-xs font-semibold text-white"><Sparkles size={14} className="text-cyan-200" /> Built for the Novarian learning journey</div>
+          <div className="hero-badge mb-7 inline-flex items-center gap-2 rounded-full border border-cyan-300/40 bg-cyan-300/20 px-4 py-2 text-sm font-semibold text-white"><Sparkles size={16} className="text-cyan-200" /> Built for the Novarian learning journey</div>
           <h1 className="max-w-3xl font-display text-5xl font-bold leading-[1.04] tracking-tight text-white sm:text-6xl lg:text-7xl">Prepare with clarity.<br /><span className="text-cyan-300">Perform with confidence.</span></h1>
           <p className="mt-6 max-w-xl text-lg leading-8 text-blue-100/80">NOVAPREP gives you a simple, structured space to practise examination questions, sharpen your timing and know exactly where you stand.</p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row"><Button to="/register" icon>Get started</Button><Button href="#how-it-works" variant="secondary" className="border-white/20 bg-white/5 text-white hover:bg-white/10">See how it works</Button></div>
-          <div className="mt-12 flex flex-wrap gap-x-7 gap-y-3 text-sm text-blue-100/70"><span className="inline-flex items-center gap-2"><CheckCircle2 size={16} className="text-cyan-300" /> Course-focused</span><span className="inline-flex items-center gap-2"><CheckCircle2 size={16} className="text-cyan-300" /> Mobile ready</span><span className="inline-flex items-center gap-2"><CheckCircle2 size={16} className="text-cyan-300" /> Built to scale</span></div>
+          <div className="mt-12 grid gap-3 text-sm text-blue-100/80 sm:grid-cols-3"><span className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3 py-3 font-semibold"><CheckCircle2 size={18} className="shrink-0 text-cyan-300" /> Course-focused</span><span className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3 py-3 font-semibold"><CheckCircle2 size={18} className="shrink-0 text-cyan-300" /> Mobile ready</span><span className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3 py-3 font-semibold"><CheckCircle2 size={18} className="shrink-0 text-cyan-300" /> Built to scale</span></div>
         </div>
         <div className="relative z-10 mx-auto w-full max-w-md lg:justify-self-end">
           <div className="rounded-[2rem] border border-white/10 bg-white/[0.07] p-3 shadow-2xl backdrop-blur-sm">

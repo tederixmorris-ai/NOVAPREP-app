@@ -9,7 +9,7 @@ export default function PublicHeader() {
   return (
     <header className="absolute inset-x-0 top-0 z-20">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 lg:px-8">
-        <Logo light />
+        <Logo light large />
         <nav className="hidden items-center gap-8 md:flex" aria-label="Main navigation">
           <a href="#features" className="text-sm font-medium text-blue-100 transition hover:text-white">Features</a>
           <a href="#how-it-works" className="text-sm font-medium text-blue-100 transition hover:text-white">How it works</a>
