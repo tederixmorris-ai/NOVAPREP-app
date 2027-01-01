@@ -3,7 +3,6 @@ import { AuthProvider } from './context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
 import ThemeToggle from './components/common/ThemeToggle'
 import ProtectedRoute from './components/auth/ProtectedRoute'
-import LandingPage from './pages/public/LandingPage'
 import PlaceholderPage from './pages/PlaceholderPage'
 import LoginPage from './pages/auth/LoginPage'
 import RegisterPage from './pages/auth/RegisterPage'
@@ -22,14 +21,16 @@ import AdminMediaPage from './pages/admin/AdminMediaPage'
 import AdminSettingsPage from './pages/admin/AdminSettingsPage'
 import LeaderboardPage from './pages/student/LeaderboardPage'
 import ProfilePage from './pages/student/ProfilePage'
+import ResetPasswordPage from './pages/auth/ResetPasswordPage'
 
 export default function App() {
   return <ThemeProvider>
     <AuthProvider>
       <ThemeToggle />
       <Routes>
-      <Route path="/" element={<LandingPage />} />
+      <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/student" element={<ProtectedRoute><StudentDashboard /></ProtectedRoute>} />
       <Route path="/student/courses" element={<ProtectedRoute><CoursesPage /></ProtectedRoute>} />

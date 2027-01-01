@@ -38,7 +38,7 @@ export default function StudentDashboard() {
 
   useEffect(() => {
     let active = true
-    Promise.all([fetchStudentResults(user?.id), fetchCourses()]).then(([resultResponse, courseResponse]) => {
+    Promise.all([fetchStudentResults(user?.id, { liveOnly: true }), fetchCourses()]).then(([resultResponse, courseResponse]) => {
       if (!active) return
       setResults(resultResponse.source === 'demo' ? [] : resultResponse.data)
       setCourses(courseResponse.source === 'supabase' ? courseResponse.data : [])
