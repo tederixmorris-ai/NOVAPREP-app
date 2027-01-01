@@ -25,25 +25,7 @@ jobs:
           version: latest
 
       - name: Mark existing migrations as applied
-        env:
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-        run: |
-          psql "postgresql://postgres:${SUPABASE_DB_PASSWORD}@db.akwzfeodnqmvfqetghhp.supabase.co:5432/postgres?sslmode=require" \
-            -v ON_ERROR_STOP=1 \
-            -c "
-              insert into supabase_migrations.schema_migrations (version, name)
-              values
-                ('001', '001_initial_schema.sql'),
-                ('002', '002_username_login.sql'),
-                ('003', '003_username_accounts.sql'),
-                ('004', '004_profile_avatars.sql'),
-                ('005', '005_class_media.sql'),
-                ('006', '006_tederix_admin.sql'),
-                ('007', '007_harden_exam_attempts.sql'),
-                ('008', '008_question_pipeline.sql'),
-                ('009', '009_attempt_review_and_analytics.sql')
-              on conflict (version) do nothing;
-            "
+        run: supabase migration repair --status applied --remote=akwzfeodnqmvfqetghhp --yes 001 002 003 004 005 006 007 008 009
 
       - name: Push migrations to production
         run: supabase db push --remote=akwzfeodnqmvfqetghhp --yes
