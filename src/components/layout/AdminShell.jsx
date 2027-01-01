@@ -1,10 +1,18 @@
-import { BarChart3, BookOpen, ClipboardList, GraduationCap, Image, LayoutDashboard, LogOut, Menu, Settings, Users, X } from 'lucide-react'
+import { BarChart3, BookOpen, ClipboardList, FileText, GraduationCap, Image, LayoutDashboard, LogOut, Menu, Settings, Users, X } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import Logo from '../common/Logo'
 import { useAuth } from '../../context/useAuth'
 
-const links = [['/admin', LayoutDashboard, 'Overview'], ['/admin/courses', BookOpen, 'Courses'], ['/admin/questions', ClipboardList, 'Questions'], ['/admin/exams', GraduationCap, 'Examinations'], ['/admin/students', Users, 'Students'], ['/admin/media', Image, 'Class media']]
+const links = [
+  ['/admin', LayoutDashboard, 'Overview'],
+  ['/admin/courses', BookOpen, 'Courses'],
+  ['/admin/questions', ClipboardList, 'Questions'],
+  ['/admin/exams', GraduationCap, 'Examinations'],
+  ['/admin/students', Users, 'Students'],
+  ['/admin/materials', FileText, 'Study materials'],
+  ['/admin/media', Image, 'Class media'],
+]
 
 export default function AdminShell({ children }) {
   const [open, setOpen] = useState(false)
