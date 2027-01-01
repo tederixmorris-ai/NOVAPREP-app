@@ -22,6 +22,7 @@ import AdminSettingsPage from './pages/admin/AdminSettingsPage'
 import LeaderboardPage from './pages/student/LeaderboardPage'
 import ProfilePage from './pages/student/ProfilePage'
 import ResetPasswordPage from './pages/auth/ResetPasswordPage'
+import LearningPage from './pages/student/LearningPage'
 
 export default function App() {
   return <ThemeProvider>
@@ -39,6 +40,11 @@ export default function App() {
       <Route path="/student/results" element={<ProtectedRoute><ResultsPage /></ProtectedRoute>} />
       <Route path="/student/leaderboard" element={<ProtectedRoute><LeaderboardPage /></ProtectedRoute>} />
       <Route path="/student/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+      <Route path="/student/bookmarks" element={<ProtectedRoute><LearningPage /></ProtectedRoute>} />
+      <Route path="/student/notes" element={<ProtectedRoute><LearningPage /></ProtectedRoute>} />
+      <Route path="/student/flashcards" element={<ProtectedRoute><LearningPage /></ProtectedRoute>} />
+      <Route path="/student/materials" element={<ProtectedRoute><LearningPage /></ProtectedRoute>} />
+      <Route path="/student/weak-areas" element={<ProtectedRoute><LearningPage /></ProtectedRoute>} />
       <Route path="/student/*" element={<ProtectedRoute><PlaceholderPage eyebrow="Student workspace" title="This student view is coming next" description="The authentication boundary and dashboard shell are ready. Course library, results and profile views will be added in the next iterations." action="Back to dashboard" /></ProtectedRoute>} />
       <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
       <Route path="/admin/courses" element={<AdminRoute><AdminCoursesPage /></AdminRoute>} />

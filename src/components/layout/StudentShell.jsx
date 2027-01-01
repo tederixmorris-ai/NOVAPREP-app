@@ -1,10 +1,20 @@
-import { BarChart3, BookOpen, Home, LogOut, Menu, Settings, Trophy, X } from 'lucide-react'
+import { AlertTriangle, BarChart3, Bookmark, BookOpen, FileText, Home, Layers3, LogOut, Menu, Settings, StickyNote, Trophy, X } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import Logo from '../common/Logo'
 import { useAuth } from '../../context/useAuth'
 
-const links = [['/student', Home, 'Overview'], ['/student/courses', BookOpen, 'My courses'], ['/student/results', BarChart3, 'Results'], ['/student/leaderboard', Trophy, 'Leaderboard']]
+const links = [
+  ['/student', Home, 'Overview'],
+  ['/student/courses', BookOpen, 'My courses'],
+  ['/student/results', BarChart3, 'Results'],
+  ['/student/flashcards', Layers3, 'Flashcards'],
+  ['/student/bookmarks', Bookmark, 'Bookmarks'],
+  ['/student/notes', StickyNote, 'Notes'],
+  ['/student/materials', FileText, 'Materials'],
+  ['/student/weak-areas', AlertTriangle, 'Weak areas'],
+  ['/student/leaderboard', Trophy, 'Leaderboard'],
+]
 
 export default function StudentShell({ children }) {
   const [open, setOpen] = useState(false)
