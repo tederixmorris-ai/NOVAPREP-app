@@ -77,7 +77,7 @@ begin
   if not exists (select 1 from public.examination_questions where examination_id = exam_id) then
     delete from public.examinations where id = exam_id;
     raise exception 'No approved questions match this configuration';
-  end;
+  end if;
 
   update public.examinations
   set total_marks = (select count(*) from public.examination_questions where examination_id = exam_id)
