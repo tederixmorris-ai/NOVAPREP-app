@@ -4,7 +4,7 @@ import Button from '../common/Button'
 import TextField from '../forms/TextField'
 import { generateQuestionExplanation } from '../../services/questionAssistant'
 
-const blank = { courseId: '', prompt: '', difficulty: 'Starter', explanation: '', options: ['', '', '', ''], correctOption: 'A', isPublished: false }
+const blank = { courseId: '', prompt: '', difficulty: 'Starter', explanation: '', options: ['', '', '', ''], correctOption: 'A', topic: '', subtopic: '', questionType: 'multiple_choice', distractorType: '', source: '' }
 
 export default function QuestionEditor({ courses, editing, onCancel, onSave }) {
   const [form, setForm] = useState(blank)
@@ -20,7 +20,11 @@ export default function QuestionEditor({ courses, editing, onCancel, onSave }) {
       explanation: editing.explanation || '',
       options: editing.options?.length === 4 ? editing.options : ['', '', '', ''],
       correctOption: editing.correctOption || 'A',
-      isPublished: editing.status === 'Published',
+      topic: editing.topic || '',
+      subtopic: editing.subtopic || '',
+      questionType: editing.questionType || 'multiple_choice',
+      distractorType: editing.distractorType || '',
+      source: editing.source || '',
     } : blank)
   }, [editing])
 
@@ -60,12 +64,18 @@ export default function QuestionEditor({ courses, editing, onCancel, onSave }) {
         <div><label htmlFor="question-course" className="mb-2 block text-sm font-semibold text-slate-700">Course</label><select id="question-course" value={form.courseId} onChange={(event) => update('courseId', event.target.value)} className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm outline-none focus:border-royal focus:ring-4 focus:ring-blue-100"><option value="">Choose a course</option>{courses.map((course) => <option key={course.id || course.code} value={course.id}>{course.code} · {course.title}</option>)}</select></div>
         <div><label htmlFor="question-difficulty" className="mb-2 block text-sm font-semibold text-slate-700">Difficulty</label><select id="question-difficulty" value={form.difficulty} onChange={(event) => update('difficulty', event.target.value)} className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm outline-none focus:border-royal focus:ring-4 focus:ring-blue-100"><option>Starter</option><option>Intermediate</option><option>Advanced</option></select></div>
       </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <TextField id="question-topic" label="Topic" placeholder="e.g. Algebra" value={form.topic} onChange={(event) => update('topic', event.target.value)} />
+        <TextField id="question-subtopic" label="Subtopic" placeholder="e.g. Quadratic equations" value={form.subtopic} onChange={(event) => update('subtopic', event.target.value)} />
+        <div><label htmlFor="question-type" className="mb-2 block text-sm font-semibold text-slate-700">Question type</label><select id="question-type" value={form.questionType} onChange={(event) => update('questionType', event.target.value)} className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm outline-none focus:border-royal focus:ring-4 focus:ring-blue-100"><option value="multiple_choice">Multiple choice</option><option value="true_false">True / false</option><option value="short_answer">Short answer</option></select></div>
+        <TextField id="question-distractor" label="Distractor type" placeholder="e.g. misconception-based" value={form.distractorType} onChange={(event) => update('distractorType', event.target.value)} />
+        <TextField id="question-source" label="Source" placeholder="Textbook, syllabus or exam board" value={form.source} onChange={(event) => update('source', event.target.value)} />
+      </div>
       <TextField id="question-prompt" label="Question" placeholder="Type the question here" required value={form.prompt} onChange={(event) => update('prompt', event.target.value)} />
       <div className="grid gap-4 sm:grid-cols-2">
         {form.options.map((option, index) => <TextField key={index} id={`option-${index}`} label={`Option ${String.fromCharCode(65 + index)}`} placeholder={`Option ${String.fromCharCode(65 + index)}`} required value={option} onChange={(event) => updateOption(index, event.target.value)} />)}
       </div>
       <div><label htmlFor="correct-option" className="mb-2 block text-sm font-semibold text-slate-700">Correct answer</label><select id="correct-option" value={form.correctOption} onChange={(event) => update('correctOption', event.target.value)} className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm outline-none focus:border-royal focus:ring-4 focus:ring-blue-100"><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
-      <label className="flex items-center gap-3 text-sm font-semibold text-slate-700"><input type="checkbox" checked={form.isPublished} onChange={(event) => update('isPublished', event.target.checked)} className="h-5 w-5 rounded border-slate-300 text-royal focus:ring-royal" /> Publish this question to students</label>
       <div><div className="flex items-center justify-between gap-3"><label htmlFor="question-explanation" className="mb-2 block text-sm font-semibold text-slate-700">Detailed explanation (optional)</label><button type="button" onClick={explainWithAI} disabled={assistantLoading || !form.prompt.trim() || form.options.some((option) => !option.trim())} className="mb-2 inline-flex items-center gap-1.5 rounded-lg bg-violet-50 px-3 py-2 text-xs font-bold text-violet-700 hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-50"><Sparkles size={14} /> {assistantLoading ? 'Generating…' : 'Explain with AI'}</button></div><textarea id="question-explanation" rows="6" placeholder="Explain why the answer is correct" value={form.explanation} onChange={(event) => update('explanation', event.target.value)} className="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm outline-none focus:border-royal focus:ring-4 focus:ring-blue-100" /></div>
       {error && <p role="alert" className="text-sm font-semibold text-rose-600">{error}</p>}
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"><Button type="button" variant="secondary" onClick={onCancel}>Cancel</Button><Button type="submit" loading={saving}><Save size={16} /> Save question</Button></div>

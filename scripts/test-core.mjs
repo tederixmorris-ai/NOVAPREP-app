@@ -23,4 +23,14 @@ const invalidResult = parseQuestionsCsv(invalidCsv)
 assert.equal(invalidResult.rows.length, 0)
 assert.equal(invalidResult.errors.length, 2)
 
+const quotedCsv = 'question,option_a,option_b,option_c,option_d,correct_answer\n"What is A, B, C?",A,B,C,D,A'
+const quotedResult = parseQuestionsCsv(quotedCsv)
+assert.equal(quotedResult.rows.length, 1)
+assert.equal(quotedResult.errors.length, 0)
+
+const duplicateCsv = 'question,option_a,option_b,option_c,option_d,correct_answer\nSame question?,A,B,C,D,A\nSame question?,A,B,C,D,A'
+const duplicateResult = parseQuestionsCsv(duplicateCsv)
+assert.equal(duplicateResult.rows.length, 1)
+assert.equal(duplicateResult.errors.length, 1)
+
 console.log('Core tests passed: scoring, timer formatting and CSV validation.')

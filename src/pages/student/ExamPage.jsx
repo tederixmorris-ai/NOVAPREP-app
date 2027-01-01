@@ -23,6 +23,32 @@ function shuffleQuestions(questions) {
   return shuffled
 }
 
+function shuffleOptions(question) {
+  const options = question.optionIds.map((id, index) => ({
+    id,
+    text: question.options[index],
+  }))
+  for (let index = options.length - 1; index > 0; index -= 1) {
+    const randomIndex = Math.floor(Math.random() * (index + 1))
+    ;[options[index], options[randomIndex]] = [options[randomIndex], options[index]]
+  }
+  return { ...question, options: options.map((option) => option.text), optionIds: options.map((option) => option.id) }
+}
+
+function preserveDraftOptionOrder(exam, optionOrder) {
+  if (!optionOrder) return exam
+  return {
+    ...exam,
+    questions: exam.questions.map((question) => {
+      const ids = optionOrder[question.id]
+      if (!Array.isArray(ids) || ids.length !== question.optionIds?.length) return question
+      const byId = new Map(question.optionIds.map((id, index) => [id, question.options[index]]))
+      if (ids.some((id) => !byId.has(id))) return question
+      return { ...question, optionIds: ids, options: ids.map((id) => byId.get(id)) }
+    }),
+  }
+}
+
 function prepareExam(exam, testId) {
   if (!exam?.questions?.length) return exam
   try {
@@ -30,10 +56,10 @@ function prepareExam(exam, testId) {
     if (Array.isArray(saved?.questionOrder) && saved.questionOrder.length === exam.questions.length) {
       const questionsById = new Map(exam.questions.map((question) => [question.id, question]))
       const ordered = saved.questionOrder.map((id) => questionsById.get(id)).filter(Boolean)
-      if (ordered.length === exam.questions.length) return { ...exam, questions: ordered }
+      if (ordered.length === exam.questions.length) return preserveDraftOptionOrder({ ...exam, questions: ordered }, saved.optionOrder)
     }
   } catch { /* Start with a new randomized order when the draft is unreadable. */ }
-  return { ...exam, questions: shuffleQuestions(exam.questions) }
+  return { ...exam, questions: shuffleQuestions(exam.questions).map((question) => question.optionIds ? shuffleOptions(question) : question) }
 }
 
 function filterSelectedCourses(exam, selectedCourses) {
@@ -80,7 +106,7 @@ export default function ExamPage() {
   useEffect(() => { if (!live || !exam?.id || !user?.id || attemptStarted.current) return; attemptStarted.current = true; createAttempt(exam.id, user.id).then(({ data }) => { if (data) setAttemptId(data.id) }) }, [exam, live, user])
   useEffect(() => { if (!submitted || !exam) return; if (!live) { saveExamResult(testId, exam, answers); return }; if (!attemptId) return; const payload = Object.fromEntries(Object.entries(answers).map(([questionId, optionIndex]) => [questionId, exam.questions.find((question) => question.id === questionId)?.optionIds?.[optionIndex] || ''])); const sessionSeconds = (selectedSessionMinutes || exam.durationMinutes) * 60; submitAttempt(attemptId, payload, sessionSeconds ? sessionSeconds - (secondsLeft || 0) : null).then(({ data }) => { if (data) setServerResult(data) }) }, [submitted, exam, answers, live, attemptId, secondsLeft, testId, selectedSessionMinutes])
   useEffect(() => { if (!exam) return; try { const saved = JSON.parse(localStorage.getItem(draftKey(testId))); if (saved) { setCurrent(saved.current || 0); setAnswers(saved.answers || {}); setFlagged(saved.flagged || {}); if (typeof saved.secondsLeft === 'number') setSecondsLeft(saved.secondsLeft) } } catch { localStorage.removeItem(draftKey(testId)) } }, [exam, testId])
-  useEffect(() => { if (!exam || submitted) return; localStorage.setItem(draftKey(testId), JSON.stringify({ current, answers, flagged, secondsLeft, questionOrder: exam.questions.map((item) => item.id) })) }, [exam, testId, current, answers, flagged, secondsLeft, submitted])
+  useEffect(() => { if (!exam || submitted) return; const optionOrder = Object.fromEntries(exam.questions.map((item) => [item.id, item.optionIds || []]).filter(([, ids]) => ids.length)); localStorage.setItem(draftKey(testId), JSON.stringify({ current, answers, flagged, secondsLeft, questionOrder: exam.questions.map((item) => item.id), optionOrder })) }, [exam, testId, current, answers, flagged, secondsLeft, submitted])
   useEffect(() => { if (!exam || submitted || secondsLeft === null) return; if (secondsLeft <= 0) { setSubmitted(true); localStorage.removeItem(draftKey(testId)); return }; const interval = window.setInterval(() => setSecondsLeft((value) => value - 1), 1000); return () => window.clearInterval(interval) }, [exam, submitted, secondsLeft, testId])
 
   const question = exam?.questions[current]
