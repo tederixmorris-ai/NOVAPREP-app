@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, ClipboardList, FileText, GraduationCap, Image, LayoutDashboard, LogOut, Menu, Settings, Users, X } from 'lucide-react'
+import { BarChart3, BookOpen, Building2, ClipboardList, FileText, GraduationCap, Image, LayoutDashboard, LogOut, Menu, Settings, Users, X } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import Logo from '../common/Logo'
@@ -10,6 +10,7 @@ const links = [
   ['/admin/questions', ClipboardList, 'Questions'],
   ['/admin/exams', GraduationCap, 'Examinations'],
   ['/admin/students', Users, 'Students'],
+  ['/admin/academic', Building2, 'Academic hierarchy'],
   ['/admin/materials', FileText, 'Study materials'],
   ['/admin/media', Image, 'Class media'],
 ]

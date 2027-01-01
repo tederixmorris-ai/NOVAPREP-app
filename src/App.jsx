@@ -24,6 +24,7 @@ import ProfilePage from './pages/student/ProfilePage'
 import ResetPasswordPage from './pages/auth/ResetPasswordPage'
 import LearningPage from './pages/student/LearningPage'
 import AdminMaterialsPage from './pages/admin/AdminMaterialsPage'
+import AdminAcademicPage from './pages/admin/AdminAcademicPage'
 
 export default function App() {
   return <ThemeProvider>
@@ -54,6 +55,7 @@ export default function App() {
       <Route path="/admin/students" element={<AdminRoute><AdminStudentsPage /></AdminRoute>} />
       <Route path="/admin/media" element={<AdminRoute><AdminMediaPage /></AdminRoute>} />
       <Route path="/admin/materials" element={<AdminRoute><AdminMaterialsPage /></AdminRoute>} />
+      <Route path="/admin/academic" element={<AdminRoute><AdminAcademicPage /></AdminRoute>} />
       <Route path="/admin/settings" element={<AdminRoute><AdminSettingsPage /></AdminRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
