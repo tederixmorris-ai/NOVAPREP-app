@@ -19,6 +19,26 @@ body.exam-immersive .student-shell-main {
 :root { font-family: 'DM Sans', sans-serif; color: #0f172a; background: #f5f7fb; font-synthesis: none; text-rendering: optimizeLegibility; }
 html { scroll-behavior: smooth; }
 body { margin: 0; min-width: 320px; }
+button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+button, [role="button"] { touch-action: manipulation; }
+
+@media (max-width: 639px) {
+  body.exam-immersive .student-shell-main {
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom)) !important;
+  }
+
+  body.exam-immersive main.rounded-2xl {
+    border-radius: 0.75rem;
+  }
+
+  body.exam-immersive button {
+    min-height: 44px;
+  }
+
+  body.exam-immersive aside {
+    display: block !important;
+  }
+}
 ::selection { background: #cce9ff; color: #0b1f3a; }
 
 html[data-theme='dark'] { color-scheme: dark; }
