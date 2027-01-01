@@ -25,3 +25,16 @@ export async function getAvailableExaminations(courseId) {
   if (!supabase) return { data: [], error: new Error('Supabase is not configured.') }
   return supabase.from('examinations').select('id, course_id, title, instructions, mode, duration_minutes, total_marks, starts_at, ends_at').eq('course_id', courseId).eq('status', 'published').order('created_at', { ascending: false })
 }
+
+export async function createStudentExamination({ courseId, topic, difficulty, count, mode, durationMinutes }) {
+  if (!supabase) return { data: null, error: new Error('Supabase is not configured.') }
+  const { data, error } = await supabase.rpc('create_student_examination', {
+    p_course_id: courseId,
+    p_topic: topic || null,
+    p_difficulty: difficulty || null,
+    p_count: Number(count) || 20,
+    p_mode: mode === 'Examination' ? 'examination' : 'practice',
+    p_duration_minutes: mode === 'Examination' ? Number(durationMinutes) || 90 : null,
+  })
+  return { data: data || null, error }
+}
