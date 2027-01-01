@@ -17,3 +17,19 @@ export async function createAdminExamination({ courseId, title, mode, duration, 
   if (error) throw error
   return mapExam(data)
 }
+
+export async function setAdminExaminationStatus(id, status) {
+  if (!supabase) throw new Error('Supabase is not configured.')
+  const update = { status }
+  if (status === 'published') {
+    const { data, error: examError } = await supabase
+      .from('examination_questions')
+      .select('question_id')
+      .eq('examination_id', id)
+      .limit(1)
+    if (examError) throw examError
+    if (!data?.length) throw new Error('Add at least one approved question before publishing.')
+  }
+  const { error } = await supabase.from('examinations').update(update).eq('id', id)
+  if (error) throw error
+}

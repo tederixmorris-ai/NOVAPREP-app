@@ -26,15 +26,21 @@ export default function AdminQuestionsPage() {
   const [aiOpen, setAiOpen] = useState(false)
   const [aiGenerating, setAiGenerating] = useState(false)
   const [aiForm, setAiForm] = useState({ courseId: '', topic: '', subtopic: '', difficulty: 'Starter', count: 5, questionType: 'multiple_choice' })
+  const [reviewFilter, setReviewFilter] = useState('All')
+  const [aiPreview, setAiPreview] = useState([])
 
   useEffect(() => {
     fetchAdminQuestions().then((result) => { if (result.data) setQuestions(result.data); setSource(result.source) })
     fetchCourses().then((result) => setCourses(result.data))
   }, [])
 
-  const filtered = useMemo(() => questions.filter((item) =>
-    `${item.course} ${item.question} ${item.topic || ''} ${item.subtopic || ''}`.toLowerCase().includes(query.toLowerCase()),
-  ), [questions, query])
+  const filtered = useMemo(() => questions.filter((item) => {
+    const matchesQuery = `${item.course} ${item.question} ${item.topic || ''} ${item.subtopic || ''}`.toLowerCase().includes(query.toLowerCase())
+    const status = item.verificationStatus || item.status || 'Draft'
+    const normalizedStatus = status === 'Published' ? 'published' : String(status).toLowerCase()
+    const matchesReview = reviewFilter === 'All' || normalizedStatus === reviewFilter
+    return matchesQuery && matchesReview
+  }), [questions, query, reviewFilter])
 
   const onFile = (event) => {
     const file = event.target.files?.[0]
@@ -120,7 +126,23 @@ export default function AdminQuestionsPage() {
         count: aiForm.count,
         questionType: aiForm.questionType,
       })
-      for (const question of generated) {
+      setAiPreview(generated)
+      setAiGenerating(false)
+      setImportMessage(`${generated.length} AI-generated question(s) ready for preview. Nothing has been published.`)
+      return
+    } catch (generationError) {
+      setImportMessage(generationError.message || 'Unable to generate questions.')
+    } finally {
+      setAiGenerating(false)
+    }
+  }
+
+  const saveGeneratedDrafts = async () => {
+    if (!aiPreview.length) return
+    setAiGenerating(true)
+    setImportMessage('')
+    try {
+      for (const question of aiPreview) {
         await createQuestion({
           courseId: aiForm.courseId,
           prompt: question.prompt,
@@ -140,9 +162,10 @@ export default function AdminQuestionsPage() {
       const next = await fetchAdminQuestions()
       if (next.data) setQuestions(next.data)
       setAiOpen(false)
-      setImportMessage(`${generated.length} AI-generated question(s) saved as drafts. Human review is required before publication.`)
-    } catch (generationError) {
-      setImportMessage(generationError.message || 'Unable to generate questions.')
+      setAiPreview([])
+      setImportMessage(`${aiPreview.length} AI-generated question(s) saved as drafts. Human review is required before publication.`)
+    } catch (saveError) {
+      setImportMessage(saveError.message || 'Unable to save generated drafts.')
     } finally {
       setAiGenerating(false)
     }
@@ -169,6 +192,11 @@ export default function AdminQuestionsPage() {
       <div className="mt-5 flex justify-end gap-3"><Button type="button" variant="secondary" onClick={() => setAiOpen(false)}>Cancel</Button><Button type="submit" loading={aiGenerating}>Generate drafts</Button></div>
     </form>}
 
+    {aiPreview.length > 0 && <section className="mt-5 rounded-2xl border border-violet-200 bg-white p-5 sm:p-6">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center"><div><p className="text-sm font-semibold text-violet-700">Human review preview</p><h2 className="mt-1 font-display text-xl font-bold text-ink">{aiPreview.length} generated questions</h2></div><div className="flex gap-2"><Button variant="secondary" onClick={() => setAiPreview([])}>Discard preview</Button><Button onClick={saveGeneratedDrafts} loading={aiGenerating}>Save all as drafts</Button></div></div>
+      <div className="mt-5 grid gap-3 lg:grid-cols-2">{aiPreview.map((question, index) => <article key={`${question.prompt}-${index}`} className="rounded-xl border border-slate-200 p-4"><div className="flex items-center justify-between gap-3"><p className="text-xs font-bold uppercase text-violet-700">AI draft {index + 1}</p><span className="text-xs text-slate-500">{question.correctOption}</span></div><p className="mt-2 text-sm font-semibold text-ink">{question.prompt}</p><div className="mt-3 grid gap-2">{question.options.map((option, optionIndex) => <p key={option} className={`rounded-lg px-3 py-2 text-xs ${String.fromCharCode(65 + optionIndex) === question.correctOption ? 'bg-emerald-50 text-emerald-700' : 'bg-mist text-slate-600'}`}>{String.fromCharCode(65 + optionIndex)}. {option}</p>)}</div><p className="mt-3 text-xs leading-5 text-slate-500">{question.explanation}</p></article>)}</div>
+    </section>}
+
     <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_.7fr]">
       <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
         <div className="flex items-start gap-4"><div className="grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-royal"><UploadCloud size={20} /></div><div><h2 className="font-display text-lg font-bold text-ink">Upload questions from CSV</h2><p className="mt-1 text-sm leading-6 text-slate-500">Validate a CSV, assign it to a course, then save every question as a draft for human review.</p></div></div>
@@ -184,7 +212,7 @@ export default function AdminQuestionsPage() {
       <section className="rounded-2xl border border-blue-100 bg-blue-50 p-5 sm:p-6"><h2 className="font-display text-lg font-bold text-ink">CSV template</h2><p className="mt-2 text-sm leading-6 text-blue-900/70">Use one row per question. Correct answers must be A, B, C or D.</p><code className="mt-4 block overflow-x-auto rounded-xl bg-ink p-3 text-xs leading-6 text-cyan-200">question,option_a,option_b,option_c,option_d,correct_answer</code><p className="mt-4 text-xs leading-5 text-blue-900/70">Optional metadata: topic, subtopic, difficulty, question_type, distractor_type, explanation, source.</p></section>
     </div>
 
-    <div className="mt-8 flex flex-col gap-3 sm:flex-row"><label className="relative flex-1"><span className="sr-only">Search questions</span><Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search question bank" className="min-h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm outline-none focus:border-royal focus:ring-4 focus:ring-blue-100" /></label><span className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm text-slate-500 ring-1 ring-slate-200">{filtered.length} {source === 'supabase' ? 'live' : 'demo'} questions shown</span></div>
+    <div className="mt-8 flex flex-col gap-3 sm:flex-row"><label className="relative flex-1"><span className="sr-only">Search questions</span><Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search question bank" className="min-h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm outline-none focus:border-royal focus:ring-4 focus:ring-blue-100" /></label><select value={reviewFilter} onChange={(event) => setReviewFilter(event.target.value)} className="min-h-11 rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-600"><option>All</option><option value="draft">Draft</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="published">Published</option></select><span className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm text-slate-500 ring-1 ring-slate-200">{filtered.length} {source === 'supabase' ? 'live' : 'demo'} questions shown</span></div>
 
     <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white"><div className="divide-y divide-slate-100">
       {filtered.map((item) => <div key={item.id} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center">
