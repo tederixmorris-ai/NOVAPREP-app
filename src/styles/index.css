@@ -23,6 +23,10 @@ button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 button, [role="button"] { touch-action: manipulation; }
 
 @media (max-width: 639px) {
+  body.exam-immersive nav[aria-label="Mobile student navigation"] {
+    display: none !important;
+  }
+
   body.exam-immersive .student-shell-main {
     padding-bottom: calc(1rem + env(safe-area-inset-bottom)) !important;
   }
